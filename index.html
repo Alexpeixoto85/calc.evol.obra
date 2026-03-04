@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Calculadora de Juros de Obra • Mobile</title>
+    <!-- jsPDF via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #eef2f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            margin: 0;
+        }
+
+        .card {
+            max-width: 420px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.06);
+            padding: 28px 22px;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #1a2e3f;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .sub {
+            font-size: 1rem;
+            color: #4a5b6b;
+            margin-bottom: 24px;
+            border-left: 4px solid #2b7a4b;
+            padding-left: 14px;
+            background: #f4f9f4;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.4;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #2b3e4f;
+            margin: 18px 0 6px 4px;
+        }
+
+        .input-group {
+            position: relative;
+            width: 100%;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 16px;
+            font-size: 1.1rem;
+            border: 1.5px solid #cfddee;
+            border-radius: 20px;
+            background-color: #ffffff;
+            transition: border 0.15s, box-shadow 0.15s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            box-shadow: 0 0 0 4px rgba(43, 122, 75, 0.15);
+        }
+
+        .input-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .input-group input[type="number"]::-webkit-outer-spin-button,
+        .input-group input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            background: #1e3b5c;
+            color: white;
+            margin-top: 28px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: 0 6px 14px rgba(30, 59, 92, 0.25);
+            letter-spacing: 0.3px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            background: #163247;
+        }
+
+        .btn-pdf {
+            background: #2b7a4b;
+            margin-top: 14px;
+            box-shadow: 0 6px 14px rgba(43, 122, 75, 0.25);
+            font-size: 1.2rem;
+            padding: 16px;
+        }
+
+        .btn-pdf:active {
+            background: #1f5f39;
+        }
+
+        .btn-pdf:disabled {
+            opacity: 0.5;
+            background: #9bb0a3;
+            box-shadow: none;
+            transform: none;
+            pointer-events: none;
+        }
+
+        .result-box {
+            background: #f0f7fe;
+            border-radius: 24px;
+            padding: 18px 18px;
+            margin: 22px 0 10px;
+            border: 1px solid #c7e2d4;
+            display: none;
+        }
+
+        .result-box p {
+            font-size: 1.1rem;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #b8cfc1;
+            padding-bottom: 8px;
+        }
+
+        .result-box p:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .result-box strong {
+            color: #1d3b2f;
+            font-size: 1.2rem;
+        }
+
+        .result-box .juros-destaque {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #1d6b3c;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .info-footer {
+            font-size: 0.8rem;
+            color: #6b7c8b;
+            text-align: center;
+            margin-top: 22px;
+            padding-top: 12px;
+            border-top: 1px solid #dbe4ed;
+        }
+
+        .info-footer span {
+            background: #e4ebf3;
+            padding: 4px 12px;
+            border-radius: 50px;
+        }
+
+        /* Ajuste para toque confortável */
+        @media (max-width: 380px) {
+            .card { padding: 22px 16px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🏗️ Evolução de Obra</h1>
+        <div class="sub">Juros mensais sobre o valor já liberado</div>
+
+        <!-- Formulário de cálculo -->
+        <form id="calcForm" onsubmit="event.preventDefault(); calcularJuros();">
+            <label for="loanAmount">💰 Valor financiado (R$)</label>
+            <div class="input-group">
+                <input type="number" id="loanAmount" step="1000" min="0" value="240000" placeholder="Ex: 240000" required>
+            </div>
+
+            <label for="annualRate">📈 Taxa de juros anual (%)</label>
+            <div class="input-group">
+                <input type="number" id="annualRate" step="0.01" min="0" value="8.0" placeholder="Ex: 8.0" required>
+            </div>
+
+            <label for="percentDisbursed">🔨 Percentual já liberado (%)</label>
+            <div class="input-group">
+                <input type="number" id="percentDisbursed" step="0.1" min="0" max="100" value="10.0" placeholder="Ex: 10.0" required>
+            </div>
+
+            <button type="submit" class="btn">Calcular Juros</button>
+        </form>
+
+        <!-- Área de resultado (inicialmente oculta, aparece após cálculo) -->
+        <div class="result-box" id="resultBox">
+            <p><span>Valor já liberado:</span> <strong id="disbursedValue">R$ 0,00</strong></p>
+            <p><span>Taxa mensal:</span> <strong id="monthlyRate">0,0000%</strong></p>
+            <p class="juros-destaque"><span>Juros no mês:</span> <strong id="interestValue">R$ 0,00</strong></p>
+        </div>
+
+        <!-- Botão para gerar PDF (só habilitado após cálculo) -->
+        <button class="btn btn-pdf" id="pdfBtn" onclick="gerarPDF()" disabled>📄 Baixar PDF</button>
+
+        <div class="info-footer">
+            <span>simulação • apenas juros da fase de obra</span>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Elementos DOM
+            const loanInput = document.getElementById('loanAmount');
+            const rateInput = document.getElementById('annualRate');
+            const percentInput = document.getElementById('percentDisbursed');
+            const disbursedSpan = document.getElementById('disbursedValue');
+            const monthlyRateSpan = document.getElementById('monthlyRate');
+            const interestSpan = document.getElementById('interestValue');
+            const resultBox = document.getElementById('resultBox');
+            const pdfBtn = document.getElementById('pdfBtn');
+
+            // Função principal de cálculo (atualiza interface)
+            window.calcularJuros = function() {
+                // Parse dos valores (substitui vírgula por ponto, se necessário)
+                let loan = parseFloat(loanInput.value.replace(',', '.')) || 0;
+                let rate = parseFloat(rateInput.value.replace(',', '.')) || 0;
+                let percent = parseFloat(percentInput.value.replace(',', '.')) || 0;
+
+                // Validações básicas
+                if (loan <= 0 || rate <= 0 || percent < 0) {
+                    alert('Por favor, preencha todos os campos com valores válidos (maiores que zero).');
+                    return;
+                }
+                if (percent > 100) {
+                    alert('O percentual liberado não pode ultrapassar 100%.');
+                    return;
+                }
+
+                // Cálculos
+                const valorLiberado = loan * (percent / 100);
+                const taxaMensalPercent = rate / 12;                // ex: 8/12 = 0.666666%
+                const taxaMensalDecimal = taxaMensalPercent / 100;  // 0.00666666
+                const jurosMensal = valorLiberado * taxaMensalDecimal;
+
+                // Atualiza DOM com formatação brasileira
+                disbursedSpan.innerText = valorLiberado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+                monthlyRateSpan.innerText = taxaMensalPercent.toFixed(4) + '%';
+                interestSpan.innerText = jurosMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+
+                // Exibe a caixa de resultado e habilita botão PDF
+                resultBox.style.display = 'block';
+                pdfBtn.disabled = false;
+            };
+
+            // Função para gerar PDF (baseada nos valores atuais dos inputs)
+            window.gerarPDF = function() {
+                // Recolhe valores atuais (pode ter sido alterado depois do último cálculo)
+                let loan = parseFloat(loanInput.value.replace(',', '.')) || 0;
+                let rate = parseFloat(rateInput.value.replace(',', '.')) || 0;
+                let percent = parseFloat(percentInput.value.replace(',', '.')) || 0;
+
+                if (loan <= 0 || rate <= 0 || percent < 0) {
+                    alert('Valores inválidos. Primeiro calcule corretamente.');
+                    return;
+                }
+                if (percent > 100) percent = 100;
+
+                // Recalcula para garantir consistência
+                const valorLiberado = loan * (percent / 100);
+                const taxaMensalPercent = rate / 12;
+                const taxaMensalDecimal = taxaMensalPercent / 100;
+                const jurosMensal = valorLiberado * taxaMensalDecimal;
+
+                // Formatação para exibição no PDF (sem toLocaleString para evitar caracteres incompatíveis)
+                const formatarMoeda = (valor) => {
+                    return 'R$ ' + valor.toFixed(2).replace('.', ',');
+                };
+
+                // Prepara os textos
+                const dataAtual = new Date().toLocaleDateString('pt-BR');
+                const linha1 = `Valor financiado: R$ ${loan.toFixed(2).replace('.', ',')}`;
+                const linha2 = `Taxa anual: ${rate.toFixed(2).replace('.', ',')}%`;
+                const linha3 = `Percentual liberado: ${percent.toFixed(2).replace('.', ',')}%`;
+                const linha4 = `Valor já liberado: ${formatarMoeda(valorLiberado)}`;
+                const linha5 = `Taxa mensal: ${taxaMensalPercent.toFixed(4).replace('.', ',')}%`;
+                const linha6 = `Juros no mês: ${formatarMoeda(jurosMensal)}`;
+
+                // Geração do PDF com jsPDF
+                if (typeof window.jspdf === 'undefined' || !window.jspdf.jsPDF) {
+                    alert('Biblioteca PDF não carregada. Tente novamente.');
+                    return;
+                }
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Cabeçalho
+                doc.setFontSize(20);
+                doc.text('Relatório de Juros de Obra', 14, 22);
+                doc.setFontSize(12);
+                doc.text(`Data: ${dataAtual}`, 14, 32);
+
+                // Parâmetros
+                doc.setFontSize(14);
+                doc.text('Parâmetros da simulação:', 14, 44);
+                doc.setFontSize(12);
+                doc.text(linha1, 18, 54);
+                doc.text(linha2, 18, 62);
+                doc.text(linha3, 18, 70);
+
+                // Resultados
+                doc.setFontSize(14);
+                doc.text('Resultados:', 14, 84);
+                doc.setFontSize(12);
+                doc.text(linha4, 18, 94);
+                doc.text(linha5, 18, 102);
+                doc.setFontSize(16);
+                doc.setTextColor(30, 80, 50);
+                doc.text(linha6, 18, 116);
+                doc.setTextColor(0, 0, 0);
+
+                // Rodapé / observação
+                doc.setFontSize(10);
+                doc.text('Observação: Este documento é uma simulação baseada nos dados fornecidos.', 14, 140);
+                doc.text('Os juros de evolução de obra incidem apenas sobre o saldo já liberado.', 14, 148);
+                doc.text(`Gerado em ${dataAtual} pela calculadora mobile.`, 14, 156);
+
+                // Salvar PDF
+                doc.save('juros_evolucao_obra.pdf');
+            };
+
+            // Inicializa com um cálculo automático (valores default do HTML)
+            window.addEventListener('load', function() {
+                calcularJuros();
+            });
+
+            // Pequeno helper: permite calcular ao pressionar Enter nos inputs
+            const inputs = [loanInput, rateInput, percentInput];
+            inputs.forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        calcularJuros();
+                    }
+                });
+            });
+        })();
+    </script>
+    <!-- Nota de esclarecimento: o botão PDF só fica ativo após o primeiro cálculo -->
+</body>
+</html>
