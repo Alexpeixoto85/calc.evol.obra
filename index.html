@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>Calculadora de Juros de Obra • Mobile</title>
+    <title>Calculadora de Obra • TR + Adm + Seguro</title>
     <!-- jsPDF via CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -25,7 +25,7 @@
         }
 
         .card {
-            max-width: 420px;
+            max-width: 480px;
             width: 100%;
             background: #ffffff;
             border-radius: 28px;
@@ -44,9 +44,9 @@
         }
 
         .sub {
-            font-size: 1rem;
+            font-size: 0.95rem;
             color: #4a5b6b;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
             border-left: 4px solid #2b7a4b;
             padding-left: 14px;
             background: #f4f9f4;
@@ -55,11 +55,42 @@
         }
 
         label {
-            display: block;
+            display: flex;
+            align-items: center;
             font-weight: 600;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: #2b3e4f;
-            margin: 18px 0 6px 4px;
+            margin: 14px 0 4px 4px;
+        }
+
+        .info-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #d0e0f0;
+            color: #1e3b5c;
+            font-size: 12px;
+            text-align: center;
+            line-height: 18px;
+            margin-left: 8px;
+            cursor: help;
+            position: relative;
+        }
+
+        .info-icon:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 24px;
+            left: -10px;
+            background: #1e3b5c;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
         }
 
         .input-group {
@@ -69,8 +100,8 @@
 
         .input-group input {
             width: 100%;
-            padding: 16px 16px;
-            font-size: 1.1rem;
+            padding: 14px 16px;
+            font-size: 1rem;
             border: 1.5px solid #cfddee;
             border-radius: 20px;
             background-color: #ffffff;
@@ -97,13 +128,13 @@
         .btn {
             width: 100%;
             padding: 18px 12px;
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: 700;
             border: none;
             border-radius: 50px;
             background: #1e3b5c;
             color: white;
-            margin-top: 28px;
+            margin-top: 20px;
             cursor: pointer;
             transition: background 0.15s, transform 0.1s;
             box-shadow: 0 6px 14px rgba(30, 59, 92, 0.25);
@@ -119,7 +150,7 @@
             background: #2b7a4b;
             margin-top: 14px;
             box-shadow: 0 6px 14px rgba(43, 122, 75, 0.25);
-            font-size: 1.2rem;
+            font-size: 1.1rem;
             padding: 16px;
         }
 
@@ -138,39 +169,54 @@
         .result-box {
             background: #f0f7fe;
             border-radius: 24px;
-            padding: 18px 18px;
+            padding: 18px 16px;
             margin: 22px 0 10px;
             border: 1px solid #c7e2d4;
             display: none;
         }
 
-        .result-box p {
-            font-size: 1.1rem;
-            margin: 10px 0;
+        .result-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px dashed #b8cfc1;
-            padding-bottom: 8px;
+            padding: 8px 0;
+            font-size: 1rem;
         }
 
-        .result-box p:last-of-type {
+        .result-row:last-of-type {
             border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
         }
 
-        .result-box strong {
+        .result-row.total {
+            margin-top: 6px;
+            font-weight: 700;
             color: #1d3b2f;
             font-size: 1.2rem;
+            border-top: 2px solid #a0c0b0;
+            padding-top: 12px;
+            border-bottom: none;
         }
 
-        .result-box .juros-destaque {
-            font-size: 1.6rem;
-            font-weight: 800;
+        .result-row.total .value {
+            font-size: 1.5rem;
             color: #1d6b3c;
-            justify-content: flex-end;
-            gap: 8px;
+        }
+
+        .value {
+            font-weight: 600;
+            color: #1e3b5c;
+        }
+
+        .cet-badge {
+            background: #e1f0e8;
+            border-radius: 40px;
+            padding: 4px 12px;
+            font-size: 0.9rem;
+            color: #1d6b3c;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 12px;
         }
 
         .info-footer {
@@ -188,103 +234,250 @@
             border-radius: 50px;
         }
 
-        /* Ajuste para toque confortável */
         @media (max-width: 380px) {
             .card { padding: 22px 16px; }
             h1 { font-size: 1.8rem; }
+            .result-row { font-size: 0.9rem; }
         }
     </style>
 </head>
 <body>
     <div class="card">
-        <h1>🏗️ Evolução de Obra</h1>
-        <div class="sub">Juros mensais sobre o valor já liberado</div>
+        <h1>📐 Evolução de Obra</h1>
+        <div class="sub">Juros + TR + Adm fixa + Seguro • CET mensal</div>
 
-        <!-- Formulário de cálculo -->
-        <form id="calcForm" onsubmit="event.preventDefault(); calcularJuros();">
-            <label for="loanAmount">💰 Valor financiado (R$)</label>
+        <!-- Campo opcional para nome da obra (personaliza o PDF) -->
+        <label for="obraNome">🏷️ Nome da obra (opcional)</label>
+        <div class="input-group">
+            <input type="text" id="obraNome" placeholder="Ex: Edifício Solar" value="Minha Obra">
+        </div>
+
+        <form id="calcForm">
+            <label for="loanAmount">
+                💰 Valor financiado (R$)
+                <span class="info-icon" data-tooltip="Valor total do financiamento contratado">?</span>
+            </label>
             <div class="input-group">
                 <input type="number" id="loanAmount" step="1000" min="0" value="240000" placeholder="Ex: 240000" required>
             </div>
 
-            <label for="annualRate">📈 Taxa de juros anual (%)</label>
+            <label for="annualRate">
+                📈 Taxa de juros anual (%)
+                <span class="info-icon" data-tooltip="Taxa de juros nominal ao ano">?</span>
+            </label>
             <div class="input-group">
                 <input type="number" id="annualRate" step="0.01" min="0" value="8.0" placeholder="Ex: 8.0" required>
             </div>
 
-            <label for="percentDisbursed">🔨 Percentual já liberado (%)</label>
+            <label for="trRate">
+                📊 TR mensal (%)
+                <span class="info-icon" data-tooltip="Taxa Referencial mensal (pode ser 0 se não houver)">?</span>
+            </label>
             <div class="input-group">
-                <input type="number" id="percentDisbursed" step="0.1" min="0" max="100" value="10.0" placeholder="Ex: 10.0" required>
+                <input type="number" id="trRate" step="0.01" min="0" value="0.12" placeholder="Ex: 0.15">
             </div>
 
-            <button type="submit" class="btn">Calcular Juros</button>
+            <label for="adminFee">
+                🛠️ Taxa de administração (R$ fixo)
+                <span class="info-icon" data-tooltip="Valor fixo mensal cobrado pela administração">?</span>
+            </label>
+            <div class="input-group">
+                <input type="number" id="adminFee" step="0.01" min="0" value="80.0" placeholder="Ex: 80,00">
+            </div>
+
+            <label for="insuranceFee">
+                🛡️ Seguro (R$ fixo)
+                <span class="info-icon" data-tooltip="Prêmio de seguro mensal (fixo)">?</span>
+            </label>
+            <div class="input-group">
+                <input type="number" id="insuranceFee" step="0.01" min="0" value="45.0" placeholder="Ex: 45,00">
+            </div>
+
+            <label for="percentDisbursed">
+                🔨 Percentual já liberado (%)
+                <span class="info-icon" data-tooltip="Percentual do valor financiado já sacado">?</span>
+            </label>
+            <div class="input-group">
+                <input type="number" id="percentDisbursed" step="0.1" min="0" max="100" value="80.0" placeholder="Ex: 80.0" required>
+            </div>
         </form>
 
-        <!-- Área de resultado (inicialmente oculta, aparece após cálculo) -->
+        <!-- Botão calcular (agora não necessário, mas mantido como fallback) -->
+        <button class="btn" id="calcBtn" style="display: none;">Calcular</button>
+
+        <!-- Resultados detalhados -->
         <div class="result-box" id="resultBox">
-            <p><span>Valor já liberado:</span> <strong id="disbursedValue">R$ 0,00</strong></p>
-            <p><span>Taxa mensal:</span> <strong id="monthlyRate">0,0000%</strong></p>
-            <p class="juros-destaque"><span>Juros no mês:</span> <strong id="interestValue">R$ 0,00</strong></p>
+            <div class="result-row">
+                <span>Valor já liberado:</span>
+                <span class="value" id="disbursedValue">R$ 0,00</span>
+            </div>
+            <div class="result-row">
+                <span>Taxa de juros mensal:</span>
+                <span class="value" id="monthlyRate">0,0000%</span>
+            </div>
+            <div class="result-row">
+                <span>Juros no mês:</span>
+                <span class="value" id="interestValue">R$ 0,00</span>
+            </div>
+            <div class="result-row">
+                <span>TR mensal:</span>
+                <span class="value" id="trPercent">0,00%</span>
+            </div>
+            <div class="result-row">
+                <span>Valor da TR:</span>
+                <span class="value" id="trValue">R$ 0,00</span>
+            </div>
+            <div class="result-row">
+                <span>Taxa de administração:</span>
+                <span class="value" id="adminValue">R$ 0,00</span>
+            </div>
+            <div class="result-row">
+                <span>Seguro:</span>
+                <span class="value" id="insuranceValue">R$ 0,00</span>
+            </div>
+            <div class="result-row total">
+                <span>Total de encargos no mês:</span>
+                <span class="value" id="totalEncargos">R$ 0,00</span>
+            </div>
+            <div class="cet-badge" id="cetDisplay">
+                CET mensal: 0,00% • CET anual: 0,00%
+            </div>
         </div>
 
-        <!-- Botão para gerar PDF (só habilitado após cálculo) -->
-        <button class="btn btn-pdf" id="pdfBtn" onclick="gerarPDF()" disabled>📄 Baixar PDF</button>
+        <button class="btn btn-pdf" id="pdfBtn" onclick="gerarPDF()" disabled>📄 Baixar PDF profissional</button>
 
         <div class="info-footer">
-            <span>simulação • apenas juros da fase de obra</span>
+            <span>simulação completa • juros + TR + adm + seguro</span>
         </div>
     </div>
 
     <script>
         (function() {
             // Elementos DOM
+            const obraInput = document.getElementById('obraNome');
             const loanInput = document.getElementById('loanAmount');
             const rateInput = document.getElementById('annualRate');
+            const trRateInput = document.getElementById('trRate');
+            const adminInput = document.getElementById('adminFee');
+            const insuranceInput = document.getElementById('insuranceFee');
             const percentInput = document.getElementById('percentDisbursed');
+
+            // Spans de resultado
             const disbursedSpan = document.getElementById('disbursedValue');
             const monthlyRateSpan = document.getElementById('monthlyRate');
             const interestSpan = document.getElementById('interestValue');
+            const trPercentSpan = document.getElementById('trPercent');
+            const trValueSpan = document.getElementById('trValue');
+            const adminValueSpan = document.getElementById('adminValue');
+            const insuranceValueSpan = document.getElementById('insuranceValue');
+            const totalSpan = document.getElementById('totalEncargos');
+            const cetDisplay = document.getElementById('cetDisplay');
+
             const resultBox = document.getElementById('resultBox');
             const pdfBtn = document.getElementById('pdfBtn');
+            const calcBtn = document.getElementById('calcBtn'); // escondido
 
-            // Função principal de cálculo (atualiza interface)
-            window.calcularJuros = function() {
-                // Parse dos valores (substitui vírgula por ponto, se necessário)
+            // Função auxiliar para formatar moeda (R$)
+            const formatMoney = (value) => {
+                return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            };
+
+            // Função de cálculo e atualização da UI
+            function calcularJuros() {
+                // Parse dos valores (vírgula para ponto)
                 let loan = parseFloat(loanInput.value.replace(',', '.')) || 0;
                 let rate = parseFloat(rateInput.value.replace(',', '.')) || 0;
+                let trRate = parseFloat(trRateInput.value.replace(',', '.')) || 0;
+                let admin = parseFloat(adminInput.value.replace(',', '.')) || 0;
+                let insurance = parseFloat(insuranceInput.value.replace(',', '.')) || 0;
                 let percent = parseFloat(percentInput.value.replace(',', '.')) || 0;
 
                 // Validações básicas
                 if (loan <= 0 || rate <= 0 || percent < 0) {
-                    alert('Por favor, preencha todos os campos com valores válidos (maiores que zero).');
+                    // Se não houver dados válidos, não mostra resultados
+                    resultBox.style.display = 'none';
+                    pdfBtn.disabled = true;
                     return;
                 }
                 if (percent > 100) {
-                    alert('O percentual liberado não pode ultrapassar 100%.');
-                    return;
+                    percent = 100;
+                    percentInput.value = 100;
                 }
 
                 // Cálculos
                 const valorLiberado = loan * (percent / 100);
-                const taxaMensalPercent = rate / 12;                // ex: 8/12 = 0.666666%
-                const taxaMensalDecimal = taxaMensalPercent / 100;  // 0.00666666
-                const jurosMensal = valorLiberado * taxaMensalDecimal;
+                const taxaJurosMensalPercent = rate / 12;
+                const taxaJurosDecimal = taxaJurosMensalPercent / 100;
+                const jurosMensal = valorLiberado * taxaJurosDecimal;
+
+                // TR (percentual mensal) incide sobre o valor liberado
+                const trDecimal = trRate / 100;
+                const trMensalValor = valorLiberado * trDecimal;
+
+                // Taxas fixas
+                const adminValor = admin;
+                const seguroValor = insurance;
+
+                // Total
+                const total = jurosMensal + trMensalValor + adminValor + seguroValor;
+
+                // CET mensal (% sobre o valor liberado)
+                let cetMensalPercent = 0;
+                if (valorLiberado > 0) {
+                    cetMensalPercent = (total / valorLiberado) * 100;
+                }
+                const cetAnualPercent = cetMensalPercent * 12; // aproximado, sem capitalização composta
 
                 // Atualiza DOM com formatação brasileira
-                disbursedSpan.innerText = valorLiberado.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
-                monthlyRateSpan.innerText = taxaMensalPercent.toFixed(4) + '%';
-                interestSpan.innerText = jurosMensal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2 });
+                disbursedSpan.innerText = formatMoney(valorLiberado);
+                monthlyRateSpan.innerText = taxaJurosMensalPercent.toFixed(4).replace('.', ',') + '%';
+                interestSpan.innerText = formatMoney(jurosMensal);
+                trPercentSpan.innerText = trRate.toFixed(2).replace('.', ',') + '%';
+                trValueSpan.innerText = formatMoney(trMensalValor);
+                adminValueSpan.innerText = formatMoney(adminValor);
+                insuranceValueSpan.innerText = formatMoney(seguroValor);
+                totalSpan.innerText = formatMoney(total);
+                cetDisplay.innerText = `CET mensal: ${cetMensalPercent.toFixed(2).replace('.', ',')}% • CET anual: ${cetAnualPercent.toFixed(2).replace('.', ',')}%`;
 
                 // Exibe a caixa de resultado e habilita botão PDF
                 resultBox.style.display = 'block';
                 pdfBtn.disabled = false;
-            };
+            }
 
-            // Função para gerar PDF (baseada nos valores atuais dos inputs)
+            // Expor a função globalmente (para chamadas externas, mas vamos usar eventos)
+            window.calcularJuros = calcularJuros;
+
+            // Configurar recalculo automático com debounce
+            let timeoutId;
+            function scheduleRecalculo() {
+                if (timeoutId) clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => {
+                    calcularJuros();
+                }, 400); // 400ms de debounce
+            }
+
+            // Adicionar listeners para todos os inputs relevantes
+            const inputs = [loanInput, rateInput, trRateInput, adminInput, insuranceInput, percentInput, obraInput];
+            inputs.forEach(input => {
+                input.addEventListener('input', scheduleRecalculo);
+                // Também ao blur para garantir
+                input.addEventListener('blur', calcularJuros);
+            });
+
+            // Para garantir que ao carregar faça o cálculo
+            window.addEventListener('load', function() {
+                calcularJuros();
+            });
+
+            // Função para gerar PDF com layout profissional
             window.gerarPDF = function() {
-                // Recolhe valores atuais (pode ter sido alterado depois do último cálculo)
+                // Recolhe valores atuais
+                let obra = obraInput.value.trim() || "Minha Obra";
                 let loan = parseFloat(loanInput.value.replace(',', '.')) || 0;
                 let rate = parseFloat(rateInput.value.replace(',', '.')) || 0;
+                let trRate = parseFloat(trRateInput.value.replace(',', '.')) || 0;
+                let admin = parseFloat(adminInput.value.replace(',', '.')) || 0;
+                let insurance = parseFloat(insuranceInput.value.replace(',', '.')) || 0;
                 let percent = parseFloat(percentInput.value.replace(',', '.')) || 0;
 
                 if (loan <= 0 || rate <= 0 || percent < 0) {
@@ -293,27 +486,29 @@
                 }
                 if (percent > 100) percent = 100;
 
-                // Recalcula para garantir consistência
+                // Recalcula
                 const valorLiberado = loan * (percent / 100);
-                const taxaMensalPercent = rate / 12;
-                const taxaMensalDecimal = taxaMensalPercent / 100;
-                const jurosMensal = valorLiberado * taxaMensalDecimal;
+                const taxaJurosMensalPercent = rate / 12;
+                const taxaJurosDecimal = taxaJurosMensalPercent / 100;
+                const jurosMensal = valorLiberado * taxaJurosDecimal;
+                const trDecimal = trRate / 100;
+                const trMensalValor = valorLiberado * trDecimal;
+                const adminValor = admin;
+                const seguroValor = insurance;
+                const total = jurosMensal + trMensalValor + adminValor + seguroValor;
 
-                // Formatação para exibição no PDF (sem toLocaleString para evitar caracteres incompatíveis)
+                const cetMensal = valorLiberado > 0 ? (total / valorLiberado) * 100 : 0;
+                const cetAnual = cetMensal * 12;
+
+                // Formatação para o PDF
                 const formatarMoeda = (valor) => {
                     return 'R$ ' + valor.toFixed(2).replace('.', ',');
                 };
+                const formatarPercent = (valor, casas = 2) => {
+                    return valor.toFixed(casas).replace('.', ',') + '%';
+                };
 
-                // Prepara os textos
-                const dataAtual = new Date().toLocaleDateString('pt-BR');
-                const linha1 = `Valor financiado: R$ ${loan.toFixed(2).replace('.', ',')}`;
-                const linha2 = `Taxa anual: ${rate.toFixed(2).replace('.', ',')}%`;
-                const linha3 = `Percentual liberado: ${percent.toFixed(2).replace('.', ',')}%`;
-                const linha4 = `Valor já liberado: ${formatarMoeda(valorLiberado)}`;
-                const linha5 = `Taxa mensal: ${taxaMensalPercent.toFixed(4).replace('.', ',')}%`;
-                const linha6 = `Juros no mês: ${formatarMoeda(jurosMensal)}`;
-
-                // Geração do PDF com jsPDF
+                // Geração do PDF
                 if (typeof window.jspdf === 'undefined' || !window.jspdf.jsPDF) {
                     alert('Biblioteca PDF não carregada. Tente novamente.');
                     return;
@@ -322,58 +517,105 @@
                 const { jsPDF } = window.jspdf;
                 const doc = new jsPDF();
 
-                // Cabeçalho
+                // Cores e fontes
+                const corPrimaria = [30, 59, 92];      // azul escuro
+                const corDestaque = [43, 122, 75];     // verde
+                const corTexto = [50, 50, 50];
+                const corFundo = [245, 245, 250];
+
+                // Cabeçalho com fundo
+                doc.setFillColor(...corFundo);
+                doc.rect(0, 0, 210, 30, 'F');
                 doc.setFontSize(20);
-                doc.text('Relatório de Juros de Obra', 14, 22);
-                doc.setFontSize(12);
-                doc.text(`Data: ${dataAtual}`, 14, 32);
+                doc.setTextColor(...corPrimaria);
+                doc.setFont(undefined, 'bold');
+                doc.text('Relatório de Evolução de Obra', 14, 18);
+                doc.setFontSize(11);
+                doc.setTextColor(100, 100, 100);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Obra: ${obra}`, 14, 28);
+
+                // Data
+                const dataAtual = new Date().toLocaleDateString('pt-BR');
+                doc.text(`Gerado em ${dataAtual}`, 150, 28, { align: 'right' });
+
+                // Linha separadora
+                doc.setDrawColor(180, 180, 180);
+                doc.line(14, 35, 196, 35);
+
+                // Tabela de parâmetros e resultados
+                let y = 45;
+                const leftCol = 14;
+                const rightCol = 120;
+
+                doc.setFontSize(11);
+                doc.setTextColor(...corTexto);
+
+                // Função para adicionar linha
+                function addLine(label, value, col = leftCol, bold = false) {
+                    if (bold) doc.setFont(undefined, 'bold');
+                    else doc.setFont(undefined, 'normal');
+                    doc.text(label, col, y);
+                    doc.text(value, col + 80, y, { align: 'right' });
+                    y += 7;
+                }
 
                 // Parâmetros
-                doc.setFontSize(14);
-                doc.text('Parâmetros da simulação:', 14, 44);
-                doc.setFontSize(12);
-                doc.text(linha1, 18, 54);
-                doc.text(linha2, 18, 62);
-                doc.text(linha3, 18, 70);
+                doc.setFont(undefined, 'bold');
+                doc.text('Parâmetros:', leftCol, y);
+                y += 5;
+                addLine('Valor financiado:', formatarMoeda(loan), leftCol);
+                addLine('Taxa anual:', formatarPercent(rate), leftCol);
+                addLine('TR mensal:', formatarPercent(trRate), leftCol);
+                addLine('Taxa adm:', formatarMoeda(admin), leftCol);
+                addLine('Seguro:', formatarMoeda(insurance), leftCol);
+                addLine('% liberado:', formatarPercent(percent), leftCol);
+
+                y += 3;
 
                 // Resultados
-                doc.setFontSize(14);
-                doc.text('Resultados:', 14, 84);
-                doc.setFontSize(12);
-                doc.text(linha4, 18, 94);
-                doc.text(linha5, 18, 102);
-                doc.setFontSize(16);
-                doc.setTextColor(30, 80, 50);
-                doc.text(linha6, 18, 116);
-                doc.setTextColor(0, 0, 0);
+                doc.setFont(undefined, 'bold');
+                doc.text('Resultados:', rightCol, y);
+                y += 5;
+                doc.setFont(undefined, 'normal');
+                addLine('Valor liberado:', formatarMoeda(valorLiberado), rightCol);
+                addLine('Juros mensal:', formatarMoeda(jurosMensal) + ' (' + formatarPercent(taxaJurosMensalPercent,4) + ')', rightCol);
+                addLine('TR mensal:', formatarMoeda(trMensalValor), rightCol);
+                addLine('Adm fixa:', formatarMoeda(adminValor), rightCol);
+                addLine('Seguro:', formatarMoeda(seguroValor), rightCol);
 
-                // Rodapé / observação
+                y += 3;
+
+                // Total em destaque (abaixo das colunas, centralizado)
+                doc.setDrawColor(200, 200, 200);
+                doc.line(14, y, 196, y);
+                y += 8;
+                doc.setFontSize(14);
+                doc.setTextColor(...corDestaque);
+                doc.setFont(undefined, 'bold');
+                doc.text('TOTAL DE ENCARGOS NO MÊS:', 14, y);
+                doc.text(formatarMoeda(total), 196, y, { align: 'right' });
+
+                y += 10;
                 doc.setFontSize(10);
-                doc.text('Observação: Este documento é uma simulação baseada nos dados fornecidos.', 14, 140);
-                doc.text('Os juros de evolução de obra incidem apenas sobre o saldo já liberado.', 14, 148);
-                doc.text(`Gerado em ${dataAtual} pela calculadora mobile.`, 14, 156);
+                doc.setTextColor(80, 80, 80);
+                doc.setFont(undefined, 'normal');
+                doc.text(`CET mensal: ${formatarPercent(cetMensal)}`, 14, y);
+                doc.text(`CET anual: ${formatarPercent(cetAnual)}`, 120, y);
+
+                // Rodapé com observações
+                y += 15;
+                doc.setFontSize(9);
+                doc.setTextColor(120, 120, 120);
+                doc.text('Observações:', 14, y);
+                doc.text('• Este documento é uma simulação baseada nos dados fornecidos.', 18, y+7);
+                doc.text('• Os encargos incidem sobre o valor já liberado no período.', 18, y+14);
+                doc.text('• Consulte sempre o contrato e um profissional habilitado.', 18, y+21);
 
                 // Salvar PDF
-                doc.save('juros_evolucao_obra.pdf');
+                doc.save(`evolucao_obra_${obra.replace(/\s+/g, '_')}.pdf`);
             };
-
-            // Inicializa com um cálculo automático (valores default do HTML)
-            window.addEventListener('load', function() {
-                calcularJuros();
-            });
-
-            // Pequeno helper: permite calcular ao pressionar Enter nos inputs
-            const inputs = [loanInput, rateInput, percentInput];
-            inputs.forEach(input => {
-                input.addEventListener('keypress', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        calcularJuros();
-                    }
-                });
-            });
         })();
     </script>
-    <!-- Nota de esclarecimento: o botão PDF só fica ativo após o primeiro cálculo -->
 </body>
 </html>
